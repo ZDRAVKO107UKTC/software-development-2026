@@ -34,20 +34,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Handle photo upload
             if (!empty($_FILES['photo']['name'])) {
-                $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
                 $maxSize = 5 * 1024 * 1024;
-                $finfo   = finfo_open(FILEINFO_MIME_TYPE);
-                $mime    = finfo_file($finfo, $_FILES['photo']['tmp_name']);
-                finfo_close($finfo);
+                $tmp     = $_FILES['photo']['tmp_name'];
+                $mime    = $tmp ? (new finfo(FILEINFO_MIME_TYPE))->file($tmp) : '';
 
-                if (!in_array($mime, $allowed)) {
+                if ($_FILES['photo']['error'] === UPLOAD_ERR_INI_SIZE) {
+                    $error = 'Снимката не може да е по-голяма от 5MB.';
+                } elseif (!isset($allowed[$mime])) {
                     $error = 'Разрешени формати: JPG, PNG, GIF, WEBP.';
                 } elseif ($_FILES['photo']['size'] > $maxSize) {
                     $error = 'Снимката не може да е по-голяма от 5MB.';
                 } else {
-                    $ext   = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-                    $photo = uniqid('avatar_') . '.' . $ext;
-                    move_uploaded_file($_FILES['photo']['tmp_name'], 'uploads/avatars/' . $photo);
+                    // The extension comes from the file's content, never from its name.
+                    $photo = 'avatar_' . bin2hex(random_bytes(12)) . '.' . $allowed[$mime];
+                    if (!is_dir('uploads/avatars')) {
+                        mkdir('uploads/avatars', 0755, true);
+                    }
+                    move_uploaded_file($tmp, 'uploads/avatars/' . $photo);
                 }
             }
 
@@ -95,6 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?php if (empty($success)): ?>
         <form method="POST" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <!-- Photo Upload -->
             <div class="form-group">
                 <label>Профилна снимка</label>

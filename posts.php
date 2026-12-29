@@ -26,7 +26,7 @@ require 'includes/header.php';
                     <h2 class="h4"><?= htmlspecialchars($post['title']) ?></h2>
                     <p class="text-muted small mb-2">Записан на <?= htmlspecialchars($post['created']) ?></p>
                     <div class="post-content">
-                        <?= $post['content'] /* HTML от редактора - показва се форматиран */ ?>
+                        <?= cleanHtml($post['content']) /* HTML от редактора - показва се форматиран */ ?>
                     </div>
                 </div>
             </article>

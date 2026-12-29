@@ -130,9 +130,11 @@ $icons = [
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
                             <div class="product-price"><?= number_format($p['price'], 2) ?> лв.</div>
                             <?php if (isset($_SESSION['user_id'])): ?>
-                                <a href="admin.php?delete=<?= $p['id'] ?>"
-                                   onclick="return confirm('Изтрий <?= htmlspecialchars(addslashes($p['name'])) ?>?')"
-                                   class="btn btn-danger btn-sm">🗑</a>
+                                <form method="POST" action="admin.php" style="display:inline"
+                                   onsubmit="return confirm('Изтрий <?= htmlspecialchars(addslashes($p['name'])) ?>?')">
+                                    <?= csrf_field() ?>
+                                   <button type="submit" name="delete" value="<?= $p['id'] ?>" class="btn btn-danger btn-sm">🗑</button>
+                                </form>
                             <?php endif; ?>
                         </div>
                     </div>

@@ -11,8 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title   = trim($_POST['title'] ?? '');
     $content = $_POST['content'] ?? '';
 
-    // махаме евентуални <script> тагове за по-голяма сигурност
-    $content = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $content);
+    // пазим само позволеното форматиране
+    $content = cleanHtml($content);
 
     if ($title === '' || trim(strip_tags($content)) === '') {
         $notice = ['ok' => false, 'msg' => 'Моля въведете заглавие и текст.'];

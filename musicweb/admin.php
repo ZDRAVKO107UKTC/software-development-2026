@@ -11,15 +11,14 @@ $error   = '';
 $success = '';
 
 // Delete product
-if (isset($_GET['delete'])) {
-    $id   = (int)$_GET['delete'];
+if (isset($_POST['delete'])) {
+    $id   = (int)$_POST['delete'];
     $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
     $stmt->execute([$id]);
     $success = 'Продуктът беше изтрит успешно.';
 }
-
 // Add product
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name     = trim($_POST['name'] ?? '');
     $desc     = trim($_POST['description'] ?? '');
     $price    = trim($_POST['price'] ?? '');
@@ -120,9 +119,11 @@ $products = $pdo->query("SELECT * FROM products ORDER BY created_at DESC")->fetc
                                 <?= date('d.m.Y', strtotime($p['created_at'])) ?>
                             </td>
                             <td>
-                                <a href="admin.php?delete=<?= $p['id'] ?>"
-                                   onclick="return confirm('Сигурен ли си, че искаш да изтриеш &quot;<?= htmlspecialchars(addslashes($p['name'])) ?>&quot;?')"
-                                   class="btn btn-danger">🗑 Изтрий</a>
+                                <form method="POST" action="admin.php" style="display:inline"
+                                   onsubmit="return confirm('Сигурен ли си, че искаш да изтриеш &quot;<?= htmlspecialchars(addslashes($p['name'])) ?>&quot;?')">
+                                    <?= csrf_field() ?>
+                                   <button type="submit" name="delete" value="<?= $p['id'] ?>" class="btn btn-danger">🗑 Изтрий</button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -135,6 +136,7 @@ $products = $pdo->query("SELECT * FROM products ORDER BY created_at DESC")->fetc
     <div class="add-product-form">
         <h3>➕ Добави нов продукт</h3>
         <form method="POST">
+            <?= csrf_field() ?>
             <div class="form-row">
                 <div class="form-group">
                     <label>Име на продукта *</label>
